@@ -195,6 +195,17 @@ VAE 解码占总时长约 70%。4bit 量化转换本身 119s。内存峰值 swap
 
 ## 许可与商用风险
 
+## 同步到远端仓库
+
+本仓库同时托管在 GitHub 与 CNB，两边保持同一个 commit：
+
+- GitHub：`https://github.com/bingfeng288/mlx-video-studio`（`origin`，直接 `git push`）
+- CNB：`https://cnb.cool/OPT-2026/mlx-video-studio`（需走 token 认证，见下）
+
+CNB 建仓/推送不能照搬 GitHub 的做法，完整操作说明见 [docs/CNB_PUSH.md](docs/CNB_PUSH.md)，一键推送脚本为 [`scripts/push_cnb.sh`](scripts/push_cnb.sh)。
+
+## 许可与商用风险
+
 本仓库代码采用 MIT，见 [LICENSE](LICENSE)。第三方组件与许可证见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
 
 ⚠️ **商用投放前必须确认**：Wan2.2 本体与 Z-Image Turbo 是 Apache-2.0，但 **Turbo LoRA 所在的 `Kijai/WanVideo_comfy` 及上游 `quanhaol/Wan2.2-TI2V-5B-Turbo` 均无任何许可证声明**（无 license 元数据、无 LICENSE 文件、无商用条款）。不要默认可商用，需联系作者确认。背景音乐素材同样要确认自有版权。
