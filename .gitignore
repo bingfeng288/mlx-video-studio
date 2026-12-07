@@ -1,0 +1,24 @@
+# 模型权重 / 虚拟环境 / 生成物（体积巨大，绝不入库）
+mlx-video-gen/
+*.safetensors
+*.pth
+*.gguf
+*.bin
+.venv*/
+__pycache__/
+*.pyc
+
+# 生成物
+*.mp4
+*.png
+*.jpg
+*.wav
+*.aiff
+outputs/
+audio/
+
+# 日志与临时文件
+*.log
+.DS_Store
+*.incomplete
+.tmp/

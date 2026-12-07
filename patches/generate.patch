@@ -1,0 +1,63 @@
+diff --git a/generate.py b/generate.py
+index 5092c45..61cf03c 100644
+--- a/generate.py
++++ b/generate.py
+@@ -15,18 +15,19 @@ TURBO_LORA = ROOT / "models" / "loras" / "LoRAs" / "Wan22-Turbo" / "Wan22_TI2V_5
+ WIDTH, HEIGHT, FPS = 704, 1280, 24
+ 
+ 
+-def make_image(prompt: str, seed: int, out: Path) -> None:
++def make_image(prompt: str, seed: int, out: Path, width: int = WIDTH, height: int = HEIGHT) -> None:
+     from mflux.models.common.config import ModelConfig
+     from mflux.models.z_image import ZImage
+ 
+     model = ZImage(model_config=ModelConfig.z_image_turbo(), model_path=str(IMAGE_MODEL))
+-    model.generate_image(prompt=prompt, seed=seed, num_inference_steps=9, width=WIDTH, height=HEIGHT).save(str(out))
++    model.generate_image(prompt=prompt, seed=seed, num_inference_steps=9, width=width, height=height).save(str(out))
+     del model
+     gc.collect()
+     mx.clear_cache()  # free the image model before the video model loads
+ 
+ 
+-def make_video(image: Path, motion: str, seconds: float, seed: int, out: Path) -> None:
++def make_video(image: Path, motion: str, seconds: float, seed: int, out: Path,
++               width: int = WIDTH, height: int = HEIGHT) -> None:
+     from mlx_video.models.wan_2.generate import generate_video
+ 
+     frames = round(seconds * FPS) // 4 * 4 + 1  # Wan needs 4n+1 frames
+@@ -34,8 +35,8 @@ def make_video(image: Path, motion: str, seconds: float, seed: int, out: Path) -
+         model_dir=str(VIDEO_MODEL),
+         image=str(image),
+         prompt=motion,
+-        width=WIDTH,
+-        height=HEIGHT,
++        width=width,
++        height=height,
+         num_frames=frames,
+         seed=seed,
+         loras=[(str(TURBO_LORA), 1.0)],
+@@ -53,17 +54,20 @@ def main() -> None:
+     parser.add_argument("--motion", default="The camera slowly pushes in.", help="What moves in the video")
+     parser.add_argument("--seconds", type=float, default=1.7)
+     parser.add_argument("--seed", type=int, default=random.randint(0, 2**32 - 1))
++    parser.add_argument("--width", type=int, default=WIDTH)
++    parser.add_argument("--height", type=int, default=HEIGHT)
+     parser.add_argument("--image-only", action="store_true", help="Stop after the image (fast prompt test)")
+     args = parser.parse_args()
+ 
+     out = ROOT / "outputs" / datetime.now().strftime("%Y%m%d-%H%M%S")
+-    out.parent.mkdir(exist_ok=True)
++    if not out.parent.is_dir():
++        out.parent.mkdir(parents=True)
+     image, video = out.with_suffix(".png"), out.with_suffix(".mp4")
+ 
+-    make_image(args.prompt, args.seed, image)
+-    print(f"image: {image}  (seed {args.seed})")
++    make_image(args.prompt, args.seed, image, args.width, args.height)
++    print(f"image: {image}  (seed {args.seed}, {args.width}x{args.height})")
+     if not args.image_only:
+-        make_video(image, args.motion, args.seconds, args.seed, video)
++        make_video(image, args.motion, args.seconds, args.seed, video, args.width, args.height)
+         print(f"video: {video}")
+ 
+ 
