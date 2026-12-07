@@ -99,6 +99,20 @@ cnb git get-commit --repo OPT-2026/mlx-video-studio --ref <上一步的sha> -v \
 - **多实例**：如果存在私有化 CNB，`cnb.cool` 这段要改成对应域名，token 的 key 也随之变化；用 `cnb status --host <域名> --debug` 确认当前生效实例。
 - **建仓失败时不要反复重试 CLI**。403 是权限设计，不是网络抖动，重试无意义；直接走网页建仓。
 - **本机全局 `credential.helper=store`**：这是导致 token 明文落盘的根源，脚本用 `git -c credential.helper=` 单次覆盖，不需要改全局配置（改全局会影响其他仓库）。
+- **历史明文 token 检查**：脚本本身不写 `~/.git-credentials`，但如果你以前手动配置过 CNB 的 git 凭据，那里可能已经存了一份明文 token。检查（脱敏，不打印 token）：
+
+  ```bash
+  python3 - <<'PY'
+  from pathlib import Path
+  for i, line in enumerate((Path.home()/'.git-credentials').read_text().splitlines(), 1):
+      if 'cnb.cool' in line:
+          import re
+          m = re.match(r'https?://([^:]*):([^@]*)@([^/]+)', line)
+          print(f'行{i}: host={m.group(3)} user={m.group(1)} token长度={len(m.group(2))}')
+  PY
+  ```
+
+  若确认是废弃/重复凭据，手动删除对应行即可（删除前确认该 token 未被其他自动化使用）。token 泄露后应在 CNB 网页撤销并重新生成。
 
 ## 本次实测记录（2026-12-08）
 
